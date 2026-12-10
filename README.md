@@ -138,7 +138,7 @@ db.pass=
 db.ssl=PREFERRED
 ```
 
-You can also change them later in the app from the **Database Settings** window. They are saved in `~/.travelJ/db.properties`.
+I can also change them later in the app from the **Database Settings** window. They are saved in `~/.travelJ/db.properties`.
 
 **5. Build and run**
 
