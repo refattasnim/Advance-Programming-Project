@@ -1,0 +1,74 @@
+WHERE IS THE LOGIC?   (quick answers for the presentation)
+================================================================================
+HOW TO FIND IT: in VS Code / IntelliJ press Ctrl+Shift+F and search   LOGIC:
+Every important logic has a boxed comment that starts with "LOGIC:" above it.
+Search "LOGIC: Price" or "LOGIC: Mobile" to jump straight to one topic.
+Search  DESIGN ONLY  to find the files that are only the look of the program.
+
+WHAT THE COMMENTS IN THE CODE MEAN
+--------------------------------------------------------------------------------
+  Top of EVERY file   A box with  FILE / ROLE / KEY POINTS  = what the file is for
+                      and the 2-3 things you should say about it.
+  // LOGIC: ...       Boxed comment above a method = the business rule or main idea.
+  // DESIGN ...       Only the look (colors, drawing, size). No business rule.
+  // STEP 1: ...      Inside a method: the order in which the method works.
+  // Imports: ...     A short note above the import lines (what the imports are for).
+  // plain comment    One or two lines above a line or block that explain what it does.
+  Other files         schema.sql / schema-online.sql, pom.xml, build.bat, run.bat and
+                      make-exe.bat also have comments (-- , <!-- --> and rem).
+
+TOPIC                                 FILE                 METHOD
+--------------------------------------------------------------------------------
+Program start / splash                Application.java            main()
+Database test at start                Application.java            main(), start()
+Which step (1-4) is shown             BookingWizard.java   render()
+Moving between steps                  BookingWizard.java   customerDone(), tripDone()
+Step 1: name/mobile/email/address     CustomerStep.java    submit()
+Email box only accepts a-z 0-9 @ .    CustomerStep.java    constructor (KeyAdapter)
+Enter key goes to the next box        CustomerStep.java    constructor
+Mobile number cleaning                Validator.java       cleanMobile()
+Mobile number validation              Validator.java       mobileProblem()
+Email (gmail) validation              Validator.java       isValidGmail()
+Mobile box auto-format                PhoneInput.java      format()
+Date (no past dates)                  DatePicker.java      constructor
+                                      Validator.java       today()
+Red "wrong box" marker + cursor       UI.java              setError(), markAndFocusLater()
+                                      TripStep.java        showErrorBox()
+Step 2: trip checks (Next button)     TripStep.java        submitTrip()
+Choose Bus / Train / Plane            TripStep.java        chooseVehicle()
+Hotels of the chosen destination      TripStep.java        loadHotels()
+Live availability (seats/rooms left)  BookingDAO.java      availability()
+Ask availability when something changes  TripStep.java     refreshInfo()
+Show seats left / sold out            TripStep.java        applyAvailability()
+Seats/rooms limit (- 2 +)             Counter.java         setMax()
+Price of a seat / a room              Booking.java         seatPrice(), roomPrice()
+Discount (10% for 7+ seats)           Booking.java         discount()
+Total price                           Booking.java         calculateTotal()
+Live total on screen                  TripStep.java        updateTotal()
+Step 3: confirm page                  BookingWizard.java   buildConfirmStep()
+Confirm button -> save                BookingWizard.java   confirmBooking()
+Save booking (transaction)            BookingDAO.java      saveBooking()
+Booking never saved half-way          BookingDAO.java      saveBooking() (commit / rollback)
+Unique Booking ID (BK12345)           BookingDAO.java      saveBooking()
+Step 4: receipt                       BookingWizard.java   buildDoneStep()
+                                      ReceiptPanel.java    ReceiptPanel()
+Payment lines on the receipt          ReceiptPanel.java    paymentTable()
+Search booking by ID                  ViewPage.java        submit()
+                                      BookingDAO.java      findBooking()
+Print voucher (A4)                    VoucherPrinter.java  print(), draw()
+Dashboard numbers                     DashboardPage.java   constructor
+                                      BookingDAO.java      getCounts()
+Database connection (reused)          DBConnection.java    getConnection()
+Where the database settings come from DBConnection.java    reload()
+Database Settings window              DbSettingsDialog.java show()
+Test connection button                DBConnection.java    test()
+Background work (no freezing)         Async.java           run()
+Hotel cache (speed)                   BookingDAO.java      hotelMap, loadHotels()
+SQL injection protection              BookingDAO.java      queryInt(), PreparedStatement
+Window fits any screen                MainFrame.java       fitToScreen()
+Top menu bar                          MainFrame.java       buildNavBar()
+Footer                                MainFrame.java       buildFooter()
+3-step bar always visible             MainFrame.java       setStepper()
+
+DESIGN ONLY (no business logic)       UI, Widgets, Icons, GradientPanel,
+                                      ChoiceTile, Stepper

@@ -1,0 +1,112 @@
+HOW THE PROJECT WORKS  (read this to understand every part before you explain it)
+================================================================================
+
+THE BIG PICTURE
+  Application            starts the program, shows "Connecting..." then opens MainFrame
+  MainFrame       the window: menu bar, blue banner, pinned 3-step bar, page, footer
+  DashboardPage   home page (3 numbers + 3 buttons)
+  BookingWizard   Book Travel page. It only decides WHICH step is shown and handles step 3 (confirm) and 4 (receipt)
+  CustomerStep    step 1: name, mobile, email, address (checks them, then goes on)
+  TripStep        step 2: destination, date, vehicle, seats, hotel, rooms, live availability, total price
+  ViewPage        search a booking by ID and print the voucher
+  BookingDAO      ALL SQL queries are here (the other classes never write SQL)
+  DBConnection    reads db.properties and gives the database connection
+  Booking, Hotel  plain data classes (both are in Booking.java; Booking has the price methods)
+  Widgets         small Swing parts in ONE file: Column, RoundPanel, Card, RoundButton, TileButton
+  Validator       checks mobile / email and formats the date
+
+FLOW OF ONE BOOKING
+  1. Step 1: user types name, mobile, email, address -> CustomerStep.submit() checks them.
+  2. Step 2: user picks destination, date, vehicle, seats, hotel, rooms -> TripStep.submitTrip() checks them
+             and asks the database once more if seats/rooms are still free.
+  3. Step 3: user checks everything (Edit buttons go back) -> Confirm.
+  4. BookingDAO.saveBooking() saves it in ONE transaction (all INSERTs or nothing), then the receipt shows.
+
+HOW TO READ THE COMMENTS IN THE CODE
+  Every file starts with a box:  FILE / ROLE / KEY POINTS  (what the file is for, what to say about it).
+  "LOGIC:" boxes = business rules.  "DESIGN" = only the look.  "STEP n:" = order of work inside a method.
+  Other short comments explain a line or block. The code itself was not changed, only comments were added.
+  See LOGIC_INDEX.txt for a table: topic -> file -> method.
+
+SUGGESTED ORDER FOR THE PRESENTATION
+  1. Application        how the program starts (splash, database test)
+  2. MainFrame          the window: menu, banner, 3-step bar, page, footer
+  3. DashboardPage      the home page and the 3 numbers
+  4. BookingWizard      the 3 steps + receipt, and one Booking object that carries the data
+  5. CustomerStep, PhoneInput, Validator     step 1 and the input rules
+  6. TripStep, Counter, DatePicker, ChoiceTile   step 2, live availability and live price
+  7. Booking            price rules (seat price, room price, 10% discount, total)
+  8. BookingDAO         all SQL: availability, saveBooking (transaction), findBooking
+  9. DBConnection, Async, DbSettingsDialog   connection reuse, background threads, settings
+ 10. ReceiptPanel, VoucherPrinter, ViewPage  receipt, printing, search by ID
+ 11. UI, Widgets, Icons, GradientPanel, Stepper   only the look (say this in one sentence)
+
+WHAT WAS ADDED / CHANGED AND WHY
+
+  1) Mobile number  (PhoneInput.java + Validator.java)
+     - Bangladesh only: a fixed "+880" label and a text box.
+     - After every key, Validator.cleanMobile() keeps only digits and removes a leading 0 or 880,
+       so pasted "+8801712345678" or "01712345678" both become "1712 345678".
+     - Validator.mobileProblem() returns a message ("6 more digits needed") or null if valid;
+       it is shown only when the user presses Next (CustomerStep.submit()).
+     - Saved as 01712345678 (column mobile is VARCHAR(20)).
+
+  2) Date  (DatePicker.java)
+     - A normal JSpinner with a date model: arrows change the day, min = today, max = today + 2 years,
+       so past days cannot be chosen. getDate() gives a LocalDate.
+
+  3) Steps bar always visible  (MainFrame.setStepper)
+     - The 3-circle bar (Stepper) is placed OUTSIDE the scroll area, under the banner,
+       so it does not disappear when the page is scrolled.
+
+  4) Trip details page  (TripStep.java, ChoiceTile.java, Counter.java)
+     - ChoiceTile = a big clickable card for Bus / Train / Plane with "x seats left".
+     - Counter = the "- 2 +" buttons for seats and rooms; its maximum is the number left.
+     - The total price at the bottom updates every time something changes (updateTotal()).
+
+  5) Why it was slow, and the fix
+     - Before: a NEW connection to the online database was opened for every query (1-2 sec each),
+       and about 12 queries ran when the trip page opened, all on the screen thread.
+     - Now:
+         a) DBConnection keeps ONE connection open and reuses it.
+         b) BookingDAO reads the hotels only once and keeps them in memory (hotelMap).
+         c) availability() finds all seats and rooms with 2 queries instead of 12.
+         d) Async.run() does database work on another thread, so the window never freezes;
+            when the work is done, the screen is updated with SwingUtilities.invokeLater().
+            Async uses a single worker thread, so the jobs run one after another (in the order
+            they were started) and the shared connection is always safe.
+
+  6) Voucher  (VoucherPrinter.java)
+     - print() opens the print dialog and gives Java a "Printable" = a method that draws one A4 page.
+     - draw() writes the voucher top to bottom: every text() call draws one line with drawString()
+       and returns the next y position. row() = grey label on the left + bold value at x = 130
+       (a long value such as an address is broken into lines).
+
+  7) Receipt on screen (ReceiptPanel.java): dark header + 3 columns (customer, trip, payment).
+     Footer of the window (MainFrame.buildFooter) is one line: copyright + "Database Settings".
+
+CLASSES YOU SHOULD BE ABLE TO EXPLAIN
+  Async.run(job, whenDone, whenError)
+      job = the database work (it stores the result in a field, for example avail = dao.availability(...)),
+      whenDone = what to do on the screen when the job is finished,
+      whenError = what to do with the error message if the job fails.
+  BookingDAO.availability(date, destination, hotelId)
+      seats left = total seats of the destination's hotels - seats booked on that date.
+      rooms left = rooms of the chosen hotel - rooms booked on that date.
+  BookingDAO.saveBooking(b)
+      setAutoCommit(false) -> availability() again (same method the screen uses) -> INSERT booking
+      -> INSERT rooms -> commit. If any error: rollback.
+
+POSSIBLE QUESTIONS AND SHORT ANSWERS
+  Q: Why PreparedStatement?        A: The ? placeholders stop SQL injection.
+  Q: Why a transaction?            A: So a booking is never saved half-way.
+  Q: Can two PCs book the last seat? A: Both check again inside the transaction, so it is very unlikely; a row lock
+                                       (SELECT ... FOR UPDATE) would make it 100% safe.
+  Q: Why Async / another thread?   A: A slow query on the screen thread freezes the window.
+  Q: Why is invokeLater needed?    A: Swing components may only be changed on the screen thread.
+  Q: Why keep hotels in memory?    A: They never change, so asking the database again is wasted time.
+  Q: What is a DAO?                A: Data Access Object = the one class (BookingDAO) that talks to the database.
+                                       The other classes never write SQL.
+  Q: Why try (...) { } ?           A: try-with-resources closes the statement / result by itself, even after an error.
+  Q: Why is there a Booking class? A: One object carries all the data from step 1 to the receipt, and it also holds
+                                       the price rules, so the price is calculated in only one place.
