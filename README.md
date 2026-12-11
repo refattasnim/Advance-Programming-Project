@@ -102,9 +102,12 @@ Advance-Programming-Project/
 ├── HOW_IT_WORKS.txt             # big picture and flow of one booking
 ├── LOGIC_INDEX.txt              # topic → file → method quick index
 ├── .gitignore
+│
+├── Project Report.pdf                        # project report 
 ├── Travel Agency Booking System.pptx         # presentation (PowerPoint)
 ├── Travel Agency Booking System.pdf          # presentation (PDF)
 ├── Travel Agency Booking System Script.pdf   # presentation script
+│
 └── README.md
 ```
 
