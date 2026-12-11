@@ -40,7 +40,7 @@ The system has two main features:
 
 ## 🛠️ Technologies Used
 
-- Java 17+
+- Java 27
 - Java Swing (GUI)
 - MySQL
 - JDBC (`mysql-connector-j` 8.4.0)
