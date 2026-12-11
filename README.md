@@ -86,21 +86,48 @@ TOTAL                       20700 BDT
 ```
 Advance-Programming-Project/
 │
+├── lib/
+│   └── mysql-connector-j.jar
+│
 ├── src/
-│   ├── db.properties            # default database settings
-│   └── travelagency/            # all Java source code (package travelagency)
+│   ├── db.properties
+│   └── travelagency/              # All Java source files
+│       ├── Application.java
+│       ├── Async.java
+│       ├── Booking.java
+│       ├── BookingDAO.java
+│       ├── BookingWizard.java
+│       ├── ChoiceTile.java
+│       ├── Counter.java
+│       ├── CustomerStep.java
+│       ├── DashboardPage.java
+│       ├── DatePicker.java
+│       ├── DBConnection.java
+│       ├── DbSettingsDialog.java
+│       ├── GradientPanel.java
+│       ├── Icons.java
+│       ├── MainFrame.java
+│       ├── PhoneInput.java
+│       ├── ReceiptPanel.java
+│       ├── Stepper.java
+│       ├── TripStep.java
+│       ├── UI.java
+│       ├── Validator.java
+│       ├── ViewPage.java
+│       ├── VoucherPrinter.java
+│       └── Widgets.java
 │
 ├── database/
-│   ├── schema.sql               # tables + 25 hotels (local MySQL / XAMPP)
-│   └── schema-online.sql        # same, for a hosted MySQL database
+│   ├── schema.sql                 # Local MySQL / XAMPP database
+│   └── schema-online.sql          # Hosted MySQL database
 │
-├── lib/                         # MySQL JDBC driver
-├── pom.xml                      # Maven configuration
-├── build.bat                    # build with Maven
-├── run.bat                      # run the built jar
-├── make-exe.bat                 # build jar + Windows .exe (no Maven needed)
-├── HOW_IT_WORKS.txt             # big picture and flow of one booking
-├── LOGIC_INDEX.txt              # topic → file → method quick index
+├── pom.xml                        # Maven configuration
+├── build.bat                      # Build project using Maven
+├── run.bat                        # Run the built JAR
+├── make-exe.bat                   # Build JAR + Windows EXE
+│
+├── HOW_IT_WORKS.txt               # Booking workflow explanation
+├── LOGIC_INDEX.txt                # Topic → File → Method index
 ├── .gitignore
 │
 ├── Project Report.pdf                        # project report 
